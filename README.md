@@ -1,5 +1,7 @@
 # @exponentialcms/vitepress
 
+[![CI](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/live.yml)
+
 [VitePress](https://vitepress.dev) integration for the [Exponential CMS](https://github.com/se7enxweb/exponential): a
 data loader for `*.data.ts` files and the routes of `[slug].paths.ts` files, with rich text as Markdown that
 VitePress cannot compile as a Vue template. Both read every page with cursors and fail the build when the walk is
