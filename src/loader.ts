@@ -36,6 +36,7 @@ import { safeSlug } from './slug.js';
  *   maxPages: 200,
  *   sortField: 'PUBLISHED',
  *   sortOrder: 'DESC',
+ *   signal: AbortSignal.timeout(120_000),
  * };
  * ```
  */
@@ -52,6 +53,12 @@ export interface ExponentialWalkOptions {
   maxPages?: number;
   sortField?: SortField;
   sortOrder?: SortOrder;
+  /**
+   * Cancels the walk: it reaches every request (so a request in flight stops) and is checked before each page. An
+   * aborted walk throws (the signal's reason, or the client's ExponentialAbortError for a request in flight) and
+   * returns nothing partial.
+   */
+  signal?: AbortSignal;
 }
 
 /**
@@ -68,7 +75,7 @@ export interface ExponentialWalkOptions {
  */
 export type ExponentialNode<T = Record<string, unknown>> = WalkedNode<T & { urlAlias?: string | null }>;
 
-function walk<T>(options: ExponentialWalkOptions): Promise<ExponentialNode<T>[]> {
+async function walk<T>(options: ExponentialWalkOptions): Promise<ExponentialNode<T>[]> {
   const walkOptions: WalkOptions = { parentId: options.parentId, selection: `${options.selection} urlAlias` };
   if (options.classes) walkOptions.classes = options.classes;
   if (options.depth !== undefined) walkOptions.depth = options.depth;
@@ -77,7 +84,17 @@ function walk<T>(options: ExponentialWalkOptions): Promise<ExponentialNode<T>[]>
   if (options.maxPages !== undefined) walkOptions.maxPages = options.maxPages;
   if (options.sortField !== undefined) walkOptions.sortField = options.sortField;
   if (options.sortOrder !== undefined) walkOptions.sortOrder = options.sortOrder;
-  return collectChildren<T & { urlAlias?: string | null }>(options.client, walkOptions);
+  const signal = options.signal;
+  if (!signal) return collectChildren<T & { urlAlias?: string | null }>(options.client, walkOptions);
+  walkOptions.signal = signal;
+  // every request of the walk gets the signal, so a request in flight stops too
+  const client = options.client;
+  const withSignal: Pick<ExponentialClient, 'request'> = {
+    request: (document, variables, requestOptions) => client.request(document, variables, { ...requestOptions, signal }),
+  };
+  const nodes = await collectChildren<T & { urlAlias?: string | null }>(withSignal, walkOptions);
+  signal.throwIfAborted();
+  return nodes;
 }
 
 /**
@@ -150,6 +167,7 @@ export function defineExponentialLoader<T = Record<string, unknown>, R = Exponen
     watch: [],
     async load() {
       const nodes = await walk<T>(options);
+      options.signal?.throwIfAborted();
       return options.transform ? await options.transform(nodes) : (nodes as unknown as R);
     },
   };
@@ -275,6 +293,7 @@ export async function exponentialPaths<T = Record<string, unknown>>(options: Exp
   if (options.resolveLink) render.resolveLink = options.resolveLink;
   if (options.headingOffset !== undefined) render.headingOffset = options.headingOffset;
   const nodes = await walk<T>(options);
+  options.signal?.throwIfAborted();
   const seen = new Map<string, number>();
   const routes: ExponentialRoute[] = [];
   for (const node of nodes) {

@@ -1,7 +1,7 @@
 # 02: Walk options
 
 **Shows:** `ExponentialWalkOptions`: `parentId`, `selection`, `classes`, `depth`, `language`, `pageSize`, `maxPages`,
-`sortField`, `sortOrder`, and the checks that run before anything is sent.
+`sortField`, `sortOrder`, `signal` (cancelling a walk), and the checks that run before anything is sent.
 
 ```bash
 npm run build && npm run examples -- 02

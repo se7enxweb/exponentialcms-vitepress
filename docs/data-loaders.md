@@ -104,7 +104,6 @@ In the dev server that promise lives until the server restarts.
 
 | Limit | Why | What to do |
 |---|---|---|
-| no cancelling | the walk takes no signal | a hung request ends at the client's `timeoutMs` |
 | a large subtree reads everything | a loader returns one array | narrow with `classes` and `depth`; one loader per section |
 | `pageSize` 100 with a rich selection can pass `MaxComplexity` | the server multiplies page size and fields | lower `pageSize` |
 | no partial results | an incomplete walk throws | fix the cause; see [troubleshooting.md](troubleshooting.md) |

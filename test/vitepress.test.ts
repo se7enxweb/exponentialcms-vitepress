@@ -83,3 +83,41 @@ test('review: includes, code imports and param markers can never be triggered by
   await assert.rejects(exponentialPaths<{ name: string }>({ client: client(), parentId: 1, selection: 'name', params: (n) => ({ title: n.name }) }), /__VP_PARAMS_; refused/);
   await assert.rejects(exponentialPaths({ client: client(), parentId: 1, selection: 'name', params: () => ({ deep: [{ ['__VP_PARAMS_START']: 1 }] }) }), /refused/);
 });
+
+test('a signal reaches every request of the walk, and an aborted walk returns nothing', async () => {
+  // the signal is passed to each request
+  const seen: (AbortSignal | undefined)[] = [];
+  const pages = [page([node(1, 'a')], 'c1'), page([node(2, 'b')], null)];
+  const recording = { request: async <T>(_d: string, _v?: Record<string, unknown>, o?: { signal?: AbortSignal }) => (seen.push(o?.signal), pages.shift() as T) };
+  const controller = new AbortController();
+  const nodes = await defineExponentialLoader({ client: recording, parentId: 89, selection: 'name', signal: controller.signal }).load();
+  assert.equal(nodes.length, 2);
+  assert.deepEqual(seen, [controller.signal, controller.signal]);
+
+  // aborted after the first page: no second request, the loader and the paths reject, nothing partial
+  for (const run of ['loader', 'paths'] as const) {
+    const abortAfterFirst = new AbortController();
+    let requests = 0;
+    const client = {
+      request: async <T>() => {
+        requests++;
+        abortAfterFirst.abort(new Error('stopped'));
+        return page([node(1, 'a')], 'c1') as T;
+      },
+    };
+    const options = { client, parentId: 89, selection: 'name', signal: abortAfterFirst.signal };
+    await assert.rejects(run === 'loader' ? defineExponentialLoader(options).load() : exponentialPaths(options), /stopped/);
+    assert.equal(requests, 1, `${run}: no request after the abort`);
+  }
+
+  // an already aborted signal sends no request at all
+  let none = 0;
+  const idle = { request: async <T>() => (none++, page([], null) as T) };
+  await assert.rejects(exponentialPaths({ client: idle, parentId: 89, selection: 'name', signal: AbortSignal.abort(new Error('early')) }), /early/);
+  assert.equal(none, 0);
+});
+
+test('rich text links with parentheses come out as one Markdown destination', () => {
+  const markdown = richTextMarkdown('<section><paragraph><link href="/wiki/Foo_(bar)">Foo</link></paragraph></section>');
+  assert.match(markdown, /\[Foo\]\(\/wiki\/Foo_%28bar%29\)/);
+});

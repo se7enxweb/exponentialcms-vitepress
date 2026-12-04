@@ -263,6 +263,7 @@ interface ExponentialWalkOptions {
     maxPages?: number;
     sortField?: SortField;
     sortOrder?: SortOrder;
+    signal?: AbortSignal;
 }
 ```
 
@@ -278,6 +279,7 @@ interface ExponentialWalkOptions {
 | `maxPages?` | `number` |  |  |
 | `sortField?` | `SortField` |  |  |
 | `sortOrder?` | `SortOrder` |  |  |
+| `signal?` | `AbortSignal` |  | Cancels the walk: it reaches every request (so a request in flight stops) and is checked before each page. An aborted walk throws (the signal's reason, or the client's ExponentialAbortError for a request in flight) and returns nothing partial. |
 
 **Example**
 
@@ -295,6 +297,7 @@ const walk: ExponentialWalkOptions = {
   maxPages: 200,
   sortField: 'PUBLISHED',
   sortOrder: 'DESC',
+  signal: AbortSignal.timeout(120_000),
 };
 ```
 

@@ -49,9 +49,14 @@ before anything is sent, and sent as a GraphQL variable of `children(...)`.
 | `maxPages` | `number` | `10000` | A walk needing more requests than this stops the build. A guard against a list that never ends. |
 | `sortField` | `SortField` | `PATH` | `PATH`, `PUBLISHED`, `MODIFIED`, `SECTION`, `DEPTH`, `CLASS_IDENTIFIER`, `CLASS_NAME`, `PRIORITY`, `NAME`, `NODE_ID`. |
 | `sortOrder` | `SortOrder` | `ASC` | `ASC` or `DESC`. |
+| `signal` | `AbortSignal` | none | Cancels the walk. It reaches every request, so a request in flight stops, and it is checked before each page. An aborted walk throws (the signal's reason, or the client's `ExponentialAbortError` for a request in flight) and the loader or the paths return nothing partial. |
 
-There is no `signal` option: a walk cannot be cancelled from a loader. It ends when it is complete, when it fails, or
-when a request reaches the client's own timeout (`timeoutMs`, 30 s by default).
+```ts
+import { defineExponentialLoader } from '@exponentialcms/vitepress';
+
+// give up on the site after two minutes instead of holding the build
+export default defineExponentialLoader({ client, parentId: 89, selection: 'name', signal: AbortSignal.timeout(120_000) });
+```
 
 ## Loader options (`ExponentialLoaderOptions`)
 

@@ -75,5 +75,13 @@ again from the first page.
 
 ## Cancelling
 
-There is no `signal` option: a walk runs until it is complete or fails. A request that hangs ends at the client's
-`timeoutMs` (30 s by default), with retries.
+Pass `signal` to cancel a walk. It reaches every request, so a request in flight stops, and it is checked before
+each page. An aborted walk throws the signal's reason (or the client's `ExponentialAbortError` when a request was in
+flight), and the loader or the paths return nothing partial: the build fails as for any other error. Without a
+signal, a request that hangs ends at the client's `timeoutMs` (30 s by default), with retries.
+
+```ts
+import { exponentialPaths } from '@exponentialcms/vitepress';
+
+const routes = await exponentialPaths({ client, parentId: 89, selection: 'name', signal: AbortSignal.timeout(120_000) });
+```

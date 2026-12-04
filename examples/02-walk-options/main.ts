@@ -37,3 +37,11 @@ await assert.rejects(defineExponentialLoader({ client, parentId: 89, selection: 
 await assert.rejects(defineExponentialLoader({ client, parentId: 0, selection: 'name' }).load(), TypeError);
 await assert.rejects(defineExponentialLoader({ client, parentId: 89, selection: 'name', pageSize: 0 }).load(), TypeError);
 await assert.rejects(defineExponentialLoader({ client, parentId: 89, selection: 'name', maxPages: 1.5 }).load(), TypeError);
+
+// A signal cancels the walk: an aborted signal sends no request and the loader returns nothing.
+const before = tree.variables.length;
+await assert.rejects(
+  defineExponentialLoader({ client, parentId: 89, selection: 'name', signal: AbortSignal.abort(new Error('cancelled')) }).load(),
+  /cancelled/,
+);
+assert.equal(tree.variables.length, before, 'no request after an abort');

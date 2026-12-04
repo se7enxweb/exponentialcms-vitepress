@@ -68,8 +68,7 @@ test, build, check:cjs, docs:check, examples, pack. `live.yml` runs daily agains
 
 The walk belongs to `@exponentialcms/query`. Add the option there first; then add it to `ExponentialWalkOptions` and
 pass it through in `walk()` of `src/loader.ts` (only when defined, because of `exactOptionalPropertyTypes`); document
-it in [configuration.md](configuration.md); show it in example 02. A `signal` option would be the natural next one:
-the walk already takes one.
+it in [configuration.md](configuration.md); show it in example 02, as `signal` is.
 
 ### A paths option
 

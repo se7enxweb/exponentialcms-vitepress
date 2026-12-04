@@ -28,8 +28,7 @@ npm install @exponentialcms/client @exponentialcms/query @exponentialcms/richtex
 | `@exponentialcms/richtext` | `^1.0.0` | rich text to Markdown (`toMarkdown`) |
 | `vitepress` | `^1.0.0`, optional | this package never imports it; VitePress imports your loader and paths files |
 
-The package itself has no runtime dependencies. Use a current `@exponentialcms/richtext`: older commits passed `(`
-and `)` of link addresses through unencoded, so an address with a `)` ended a Markdown link early.
+The package itself has no runtime dependencies.
 
 ### Before the first npm release
 
