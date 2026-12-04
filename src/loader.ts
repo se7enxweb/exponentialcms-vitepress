@@ -16,6 +16,29 @@ import type { RenderOptions } from '@exponentialcms/richtext';
 import { richTextMarkdown, type RichTextInput } from './markdown.js';
 import { safeSlug } from './slug.js';
 
+/**
+ * The options of the cursor walk that both `defineExponentialLoader()` and `exponentialPaths()` run: every content
+ * below `parentId`, page by page with `first`/`after`, until the server says there is no next page. Every value goes to
+ * the server as a GraphQL variable; `urlAlias` is always added to the selection.
+ *
+ * @example
+ * ```ts
+ * import type { ExponentialWalkOptions } from '@exponentialcms/vitepress';
+ *
+ * const walk: ExponentialWalkOptions = {
+ *   client,
+ *   parentId: 89,
+ *   selection: 'name modified',
+ *   classes: ['ng_article'],
+ *   depth: 3,
+ *   language: 'eng-GB',
+ *   pageSize: 50,
+ *   maxPages: 200,
+ *   sortField: 'PUBLISHED',
+ *   sortOrder: 'DESC',
+ * };
+ * ```
+ */
 export interface ExponentialWalkOptions {
   client: Pick<ExponentialClient, 'request'>;
   /** The node the content is below. */
@@ -31,7 +54,18 @@ export interface ExponentialWalkOptions {
   sortOrder?: SortOrder;
 }
 
-/** A node of the walk with its urlAlias. */
+/**
+ * A node of the walk: the fields of your selection (`T`), the four the walk always reads (`id`, `remoteId`,
+ * `modified`, `location { id }`) and `urlAlias`.
+ *
+ * @example
+ * ```ts
+ * import type { ExponentialNode } from '@exponentialcms/vitepress';
+ *
+ * type Article = ExponentialNode<{ name: string }>;
+ * const link = (node: Article): string => `/articles/${node.urlAlias?.split('/').pop() ?? node.id}`;
+ * ```
+ */
 export type ExponentialNode<T = Record<string, unknown>> = WalkedNode<T & { urlAlias?: string | null }>;
 
 function walk<T>(options: ExponentialWalkOptions): Promise<ExponentialNode<T>[]> {
@@ -46,23 +80,70 @@ function walk<T>(options: ExponentialWalkOptions): Promise<ExponentialNode<T>[]>
   return collectChildren<T & { urlAlias?: string | null }>(options.client, walkOptions);
 }
 
+/**
+ * The options of {@link defineExponentialLoader}: the walk options and an optional `transform`.
+ *
+ * @example
+ * ```ts
+ * import type { ExponentialLoaderOptions } from '@exponentialcms/vitepress';
+ *
+ * const options: ExponentialLoaderOptions<{ name: string }, string[]> = {
+ *   client,
+ *   parentId: 89,
+ *   selection: 'name',
+ *   transform: (nodes) => nodes.map((n) => n.name),
+ * };
+ * ```
+ */
 export interface ExponentialLoaderOptions<T, R> extends ExponentialWalkOptions {
   /** Turns the nodes into the data of the loader (default: the nodes). The result must be JSON. */
   transform?: (nodes: ExponentialNode<T>[]) => R | Promise<R>;
 }
 
-/** The object a *.data.ts file exports. */
+/**
+ * What a `*.data.ts` file exports: `watch` (always empty: the data comes from the site, not from files) and
+ * `load()`, which VitePress calls at build time and on each load in the dev server.
+ *
+ * @example
+ * ```ts
+ * import { defineExponentialLoader, type ExponentialDataLoader } from '@exponentialcms/vitepress';
+ *
+ * const loader: ExponentialDataLoader<string[]> = defineExponentialLoader<{ name: string }, string[]>({
+ *   client,
+ *   parentId: 89,
+ *   selection: 'name',
+ *   transform: (nodes) => nodes.map((n) => n.name),
+ * });
+ * const names = await loader.load();
+ * ```
+ */
 export interface ExponentialDataLoader<R> {
   watch: string[];
   load(): Promise<R>;
 }
 
 /**
- * A VitePress data loader (export it as the default of a *.data.ts file). It reads every content below the node at
- * build time, and in dev on each load; it throws when the walk does not reach the end.
+ * A VitePress data loader: export it as the default of a `*.data.ts` file. It reads every content below the node
+ * (the whole cursor walk) each time `load()` runs, and throws when the walk does not reach the end, so the build fails
+ * instead of publishing a list with entries missing. Whatever `transform` returns (the nodes without it) is
+ * serialized into the page as JSON: return only what pages show.
  *
- *   export default defineExponentialLoader({ client, parentId: 89, selection: 'name urlAlias',
- *     transform: (nodes) => nodes.map((n) => ({ name: n.name, link: `/${n.urlAlias}` })) });
+ * @param options - The walk options and `transform`; see {@link ExponentialLoaderOptions}.
+ * @returns `{ watch: [], load() }`.
+ *
+ * @example
+ * ```ts
+ * // articles.data.ts
+ * import { defineExponentialLoader } from '@exponentialcms/vitepress';
+ *
+ * export default defineExponentialLoader<{ name: string }, { name: string; link: string }[]>({
+ *   client,
+ *   parentId: 89,
+ *   classes: ['ng_article'],
+ *   selection: 'name',
+ *   transform: (nodes) => nodes.map((n) => ({ name: n.name, link: `/articles/${n.urlAlias?.split('/').pop() ?? n.id}` })),
+ * });
+ * ```
  */
 export function defineExponentialLoader<T = Record<string, unknown>, R = ExponentialNode<T>[]>(options: ExponentialLoaderOptions<T, R>): ExponentialDataLoader<R> {
   return {
@@ -74,12 +155,44 @@ export function defineExponentialLoader<T = Record<string, unknown>, R = Exponen
   };
 }
 
-/** One route of a [param].paths.ts file. */
+/**
+ * One route of a `[param].paths.ts` file: `params` (available as `$params` in the page) and `content` (the Markdown
+ * VitePress puts at `<!-- @content -->`).
+ *
+ * @example
+ * ```ts
+ * import type { ExponentialRoute } from '@exponentialcms/vitepress';
+ *
+ * const route: ExponentialRoute = { params: { slug: 'about', contentId: 58, locationId: 60 }, content: '::: v-pre\nAbout us\n:::' };
+ * ```
+ */
 export interface ExponentialRoute {
   params: Record<string, unknown>;
   content: string;
 }
 
+/**
+ * The options of {@link exponentialPaths}: the walk options and how each node becomes a route.
+ *
+ * @example
+ * ```ts
+ * import { safeSlug, type ExponentialPathsOptions } from '@exponentialcms/vitepress';
+ *
+ * type Article = { name: string; body: { xml: string } | null };
+ * const options: ExponentialPathsOptions<Article> = {
+ *   client,
+ *   parentId: 89,
+ *   depth: 3,
+ *   selection: 'name ... on ng_article { body { xml } }',
+ *   param: 'slug',
+ *   slug: (node) => safeSlug(node.urlAlias)?.replaceAll('/', '-'),
+ *   richText: (node) => node.body,
+ *   params: (node) => ({ title: node.name }),
+ *   resolveLink: (link) => (link.nodeId ? `/node/${link.nodeId}` : undefined),
+ *   headingOffset: 1,
+ * };
+ * ```
+ */
 export interface ExponentialPathsOptions<T> extends ExponentialWalkOptions {
   /** The route parameter of the file name ([slug].paths.ts: slug, the default). */
   param?: string;
@@ -128,12 +241,32 @@ function defaultSlug(node: ExponentialNode<unknown>): string {
 }
 
 /**
- * The routes of a [slug].paths.ts file: a safe slug per content, its fields as params, and the rich text as Markdown
- * that VitePress cannot compile as a Vue template (v-pre, escaped braces). Throws when the walk does not reach the end,
- * when a slug is not one safe segment, and when two nodes get the same slug.
+ * The routes of a `[slug].paths.ts` file: one per content of the walk, with a safe slug, the params
+ * `contentId`, `locationId` and your own, and the rich text as Markdown that VitePress cannot compile as a Vue template.
+ * It throws when the walk does not reach the end, when a slug is not one safe segment (`a-z 0-9 . _ -`, never `..`),
+ * when two nodes get the same slug, when params hold VitePress's `__VP_PARAMS_` marker, and (as `TypeError`) when
+ * `param` is not an identifier.
  *
- *   export default { paths: () => exponentialPaths({ client, parentId: 89, selection: 'name ... on ng_article { body { xml } }',
- *                                                     richText: (n) => n.body, params: (n) => ({ title: n.name }) }) };
+ * @param options - See {@link ExponentialPathsOptions}.
+ * @returns The routes, in the order of the walk.
+ *
+ * @example
+ * ```ts
+ * // articles/[slug].paths.ts
+ * import { exponentialPaths } from '@exponentialcms/vitepress';
+ *
+ * export default {
+ *   paths: () =>
+ *     exponentialPaths<{ name: string; body: { xml: string } | null }>({
+ *       client,
+ *       parentId: 89,
+ *       classes: ['ng_article'],
+ *       selection: 'name ... on ng_article { body { xml } }',
+ *       richText: (node) => node.body,
+ *       params: (node) => ({ title: node.name }),
+ *     }),
+ * };
+ * ```
  */
 export async function exponentialPaths<T = Record<string, unknown>>(options: ExponentialPathsOptions<T>): Promise<ExponentialRoute[]> {
   const param = options.param ?? 'slug';

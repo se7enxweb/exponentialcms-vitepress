@@ -10,7 +10,18 @@
 
 import { parseRichText, toMarkdown, type RenderOptions, type RichTextDocument } from '@exponentialcms/richtext';
 
-/** A rich text value: the XML, a RichText field ({ xml }), or a parsed document. */
+/**
+ * A rich text value as a query can give it: the XML string, a `RichText` field (`{ xml }`), a document parsed with
+ * `@exponentialcms/richtext`, or nothing (`null`, `undefined`, `''`, `{ xml: null }`: an empty document).
+ *
+ * @example
+ * ```ts
+ * import { richTextMarkdown, type RichTextInput } from '@exponentialcms/vitepress';
+ *
+ * const value: RichTextInput = { xml: '<section><paragraph>Hello</paragraph></section>' };
+ * richTextMarkdown(value); // '::: v-pre\nHello\n:::'
+ * ```
+ */
 export type RichTextInput = string | { xml?: string | null } | RichTextDocument | null | undefined;
 
 export function documentOf(value: RichTextInput): RichTextDocument {
@@ -42,10 +53,19 @@ function escapeBraces(markdown: string): string {
 }
 
 /**
- * Markdown made safe for VitePress: braces and leading colons escaped outside code, includes, code imports and route
- * param markers broken everywhere, and the whole text inside a v-pre container.
+ * Markdown made safe for VitePress, which compiles Markdown into a Vue template and reads the raw text for include
+ * and import directives: braces and line-leading colons are escaped outside code blocks; every `<!--`, every
+ * line-leading `<<<` and every `__VP_PARAMS_` is broken with a zero-width space, code included; and the whole text is
+ * wrapped in a `v-pre` container whose fence is longer than any run of colons at a line start.
  *
- *   vitepressSafeMarkdown('Hello {{ name }}'); // '::: v-pre\nHello \\{\\{ name \\}\\}\n:::'
+ * @param markdown - Markdown from any source.
+ *
+ * @example
+ * ```ts
+ * import { vitepressSafeMarkdown } from '@exponentialcms/vitepress';
+ *
+ * vitepressSafeMarkdown('Hello {{ name }}'); // '::: v-pre\nHello \\{\\{ name \\}\\}\n:::'
+ * ```
  */
 export function vitepressSafeMarkdown(markdown: string): string {
   const escaped = breakRawDirectives(escapeBraces(markdown));
@@ -70,9 +90,21 @@ function breakRawDirectives(text: string): string {
 }
 
 /**
- * The Markdown of a rich text, safe for VitePress.
+ * The Markdown of a rich text (`ezxmltext`), safe for VitePress: `toMarkdown()` of `@exponentialcms/richtext`, then
+ * {@link vitepressSafeMarkdown}. Empty input gives an empty container; malformed XML throws the renderer's
+ * `XmlParseError`.
  *
- *   richTextMarkdown(article.body, { resolveLink: (l) => (l.nodeId ? `/node/${l.nodeId}` : null) });
+ * @param value - See {@link RichTextInput}.
+ * @param options - The render options of `@exponentialcms/richtext` (`resolveLink`, `headingOffset` ...).
+ *
+ * @example
+ * ```ts
+ * import { richTextMarkdown } from '@exponentialcms/vitepress';
+ *
+ * const markdown = richTextMarkdown('<section><paragraph>See <link node_id="60">about us</link>.</paragraph></section>', {
+ *   resolveLink: (link) => (link.nodeId ? `/node/${link.nodeId}` : undefined),
+ * });
+ * ```
  */
 export function richTextMarkdown(value: RichTextInput, options: RenderOptions = {}): string {
   return vitepressSafeMarkdown(toMarkdown(documentOf(value), options));

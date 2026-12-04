@@ -1,5 +1,19 @@
 # Guide: Exponential with VitePress
 
+**What this is.** The one-page tour of `@exponentialcms/vitepress`: setup, data loaders, dynamic routes, why content
+sits in `v-pre`, rebuilds and the common errors. **When to use it.** A quick read before the deep dives:
+[getting-started.md](getting-started.md), [data-loaders.md](data-loaders.md), [dynamic-routes.md](dynamic-routes.md),
+[slugs.md](slugs.md), [safe-markdown.md](safe-markdown.md), [rebuilds.md](rebuilds.md).
+
+Quick example, a page per article:
+
+```ts
+// articles/[slug].paths.ts
+import { exponentialPaths } from '@exponentialcms/vitepress';
+
+export default { paths: () => exponentialPaths({ client, parentId: 89, selection: 'name' }) };
+```
+
 ## Setup
 
 Put the client into a module the loaders share. Loaders and paths files run in Node at build time (and in the dev
@@ -17,7 +31,14 @@ What a loader returns is serialized into the client bundle: return only what pag
 ## Data loaders
 
 ```ts
-export default defineExponentialLoader({ client, parentId: 89, selection: 'name modified', transform: (nodes) => nodes.map(...) });
+import { defineExponentialLoader } from '@exponentialcms/vitepress';
+
+export default defineExponentialLoader<{ name: string; modified: string | null }, { name: string; link: string }[]>({
+  client,
+  parentId: 89,
+  selection: 'name modified',
+  transform: (nodes) => nodes.map((n) => ({ name: n.name, link: `/articles/${n.urlAlias?.split('/').pop() ?? n.id}` })),
+});
 ```
 
 ```vue

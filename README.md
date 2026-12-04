@@ -92,7 +92,48 @@ export default {
 - Values travel as GraphQL variables; selections are checked with `checkSelection`.
 - Use an anonymous client for public content; a key belongs in the build's environment only.
 
-More in [docs/guide.md](docs/guide.md).
+More in [docs/security.md](docs/security.md) and [docs/safe-markdown.md](docs/safe-markdown.md).
+
+## Features
+
+- **Data loaders** for `*.data.ts` files: every content below a node, read with cursors, turned into what pages show.
+- **Dynamic routes** for `[slug].paths.ts` files: one page per content, with params and the rich text as Markdown.
+- **Safe Markdown**: content can never run as a Vue expression, include a file, import code, or end VitePress's params
+  block.
+- **Safe slugs**: one segment of `a-z 0-9 . _ -`, never `..`; collisions stop the build.
+- **Complete or nothing**: a walk that cannot reach the end fails the build instead of publishing pages missing.
+- **No VitePress import**, no runtime dependencies; ESM and CommonJS with types.
+
+## Compatibility
+
+| | Supported | Tested in CI |
+|---|---|---|
+| Node.js | 20, 22, 24 | yes |
+| VitePress | 1.x (optional peer) | no: VitePress is not installed; the examples call what the files export, as VitePress does |
+| `@exponentialcms/client`, `-query`, `-richtext` | 1.x | yes |
+| Exponential | 6.0 and later, GraphQL API on | daily live job |
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**: reading paths for beginners, framework developers, operations and
+maintainers.
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md), [Installation](docs/installation.md), [Configuration](docs/configuration.md) | first steps, every option |
+| [Data loaders](docs/data-loaders.md), [Dynamic routes](docs/dynamic-routes.md), [Slugs](docs/slugs.md), [Safe Markdown](docs/safe-markdown.md), [Rebuilds](docs/rebuilds.md) | deep dives |
+| [API reference](docs/api-reference.md) | every export, generated from the source |
+| [Errors](docs/errors-and-retries.md), [Troubleshooting](docs/troubleshooting.md), [FAQ](docs/faq.md) | help |
+| [Security](docs/security.md), [Performance](docs/performance.md), [Testing](docs/testing.md), [Languages](docs/i18n.md) | guides |
+| [Exponential background](docs/exponential-background.md), [Glossary](docs/glossary.md), [Upgrading](docs/upgrading.md), [Maintainers](docs/maintainers.md) | reference |
+| [Examples](examples/README.md) | 9 runnable programs |
+
+## Development
+
+```bash
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build && npm run docs:check && npm run examples
+```
 
 ## License
 

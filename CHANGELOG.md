@@ -2,6 +2,9 @@
 
 ## 1.0.0 (not released yet)
 
+- Updated: documentation: a guide per topic, deep dives on data loaders, dynamic routes, slugs, safe Markdown and
+  rebuilds, an API reference generated from TSDoc with an example for every export, and 9 runnable examples against a
+  mock content tree; CI type-checks every code block of the documentation and runs the examples.
 - Added: `defineExponentialLoader()` for `*.data.ts` files, on `collectChildren` (an incomplete walk fails the build).
 - Added: `exponentialPaths()` for `[slug].paths.ts` files: safe one-segment slugs, params, rich text as Markdown in a
   `v-pre` container with escaped braces.
