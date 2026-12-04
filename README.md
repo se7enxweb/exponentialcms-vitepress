@@ -1,6 +1,6 @@
 # @exponentialcms/vitepress
 
-[![CI](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/live.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE)
+[![CI](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-vitepress/actions/workflows/live.yml) [![License: GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT](https://img.shields.io/badge/license-GPL--2.0--or--later%20OR%20LGPL--2.1--or--later%20OR%20MIT-blue)](LICENSE) ![npm: not published yet](https://img.shields.io/badge/npm-not%20published%20yet-lightgrey)
 
 [VitePress](https://vitepress.dev) integration for the [Exponential CMS](https://github.com/se7enxweb/exponential): a
 data loader for `*.data.ts` files and the routes of `[slug].paths.ts` files, with rich text as Markdown that
@@ -8,6 +8,8 @@ VitePress cannot compile as a Vue template. Both read every page with cursors an
 incomplete. TypeScript, ESM and CommonJS, Node 20+, no runtime dependencies, no import of `vitepress`.
 
 > Status: 1.0.0, not published yet. Peers: `@exponentialcms/client`, `@exponentialcms/query`, `@exponentialcms/richtext`.
+
+> New here? The [5-minute Hello World](https://github.com/se7enxweb/create-exponentialcms/blob/main/docs/getting-started.md) runs Exponential 6 in a container and puts a typed query on a page.
 
 ```sh
 npm install @exponentialcms/client @exponentialcms/query @exponentialcms/richtext @exponentialcms/vitepress
