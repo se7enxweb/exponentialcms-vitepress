@@ -42,4 +42,4 @@ and show it from `$params` in the template. Images embedded inside rich text are
 
 **Can I cancel a walk?** No; it ends when complete, on an error, or at the client's timeout.
 
-**Is it free?** Yes: GNU GPL v2.0 or later.
+**Is it free?** Yes: under the GNU GPL v2.0 or later, the GNU LGPL v2.1 or later, or the MIT License, at your choice (`(GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT)`); see [LICENSE](../LICENSE).
