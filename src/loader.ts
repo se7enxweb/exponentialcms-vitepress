@@ -98,6 +98,28 @@ export interface ExponentialPathsOptions<T> extends ExponentialWalkOptions {
 }
 
 const SEGMENT = /^[a-z0-9_-][a-z0-9._-]*$/;
+
+/**
+ * VitePress carries the params of a dynamic route inside the page source between __VP_PARAMS_START and
+ * __VP_PARAMS_END__; a value holding a marker could end that block early and turn the rest into page source.
+ */
+function assertNoParamsMarker(value: unknown, where: string, depth = 0): void {
+  if (depth > 32) throw new Error(`exponential: ${where} are nested too deeply`);
+  if (typeof value === 'string') {
+    if (value.includes('__VP_PARAMS_')) throw new Error(`exponential: ${where} hold the VitePress marker __VP_PARAMS_; refused`);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) assertNoParamsMarker(item, where, depth + 1);
+    return;
+  }
+  if (typeof value === 'object' && value !== null) {
+    for (const [key, item] of Object.entries(value)) {
+      assertNoParamsMarker(key, where, depth + 1);
+      assertNoParamsMarker(item, where, depth + 1);
+    }
+  }
+}
 const PARAM = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 function defaultSlug(node: ExponentialNode<unknown>): string {
@@ -129,8 +151,10 @@ export async function exponentialPaths<T = Record<string, unknown>>(options: Exp
     const other = seen.get(slug);
     if (other !== undefined) throw new Error(`exponential: content ${other} and ${node.id} would both be published at ${slug}`);
     seen.set(slug, node.id);
+    const params = { contentId: node.id, locationId: node.location?.id ?? null, ...(options.params?.(node) ?? {}), [param]: slug };
+    assertNoParamsMarker(params, `the params of content ${node.id}`);
     routes.push({
-      params: { contentId: node.id, locationId: node.location?.id ?? null, ...(options.params?.(node) ?? {}), [param]: slug },
+      params,
       content: options.richText ? richTextMarkdown(options.richText(node), render) : '',
     });
   }

@@ -6,3 +6,6 @@
 - Added: `exponentialPaths()` for `[slug].paths.ts` files: safe one-segment slugs, params, rich text as Markdown in a
   `v-pre` container with escaped braces.
 - Added: `richTextMarkdown()`, `vitepressSafeMarkdown()`, `safeSlug()`.
+- Updated: content can never trigger VitePress includes or code imports (`<!--` and line-leading `<<<` broken
+  everywhere, code included), leading colons are escaped, and route params holding `__VP_PARAMS_` are refused;
+  `vitepress` is an optional peer.

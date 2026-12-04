@@ -77,7 +77,13 @@ export default {
   braces outside code blocks are escaped. `<` in text is escaped by the rich text renderer, so no `<script>` or
   `<style>` block can come from content.
 - Slugs are one safe segment (`a-z 0-9 . _ -`, never `..`); a `slug` function returning anything else stops the build.
-  Two nodes with the same slug stop the build as well.
+  Two nodes with the same slug stop the build as well. The default slug is the last segment of the alias, so with
+  `depth` above 1 two pages in different folders (`news/2024/summary`, `news/2025/summary`) collide: give a `slug`
+  function that includes more of the alias (joined with `-`), or one paths file per folder.
+- VitePress reads the raw page text for `<!-- @include: path -->` (which pastes a file of the build machine into the
+  page) and `<<< path` (which imports a file as code) before it parses Markdown, inside code blocks too. Every `<!--`
+  and every line-leading `<<<` of the content is broken with a zero-width space, so content can never include a file.
+- Route params that hold VitePress's internal marker `__VP_PARAMS_` are refused; the marker is broken in content.
 - A walk that cannot reach the end throws; the build fails instead of publishing a partial site.
 - Values travel as GraphQL variables; selections are checked with `checkSelection`.
 - Use an anonymous client for public content; a key belongs in the build's environment only.

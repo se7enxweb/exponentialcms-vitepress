@@ -56,7 +56,11 @@ and HTML in Markdown is passed to Vue's compiler. The content of a route therefo
    text, so no HTML (and no `<script>` block) can come from it;
 2. has `{` and `}` escaped outside code blocks (`\{` renders as `{`);
 3. sits in a `::: v-pre` container, so Vue does not compile it at all. The container's fence is one colon longer than
-   the longest run of colons at the start of any line, so content cannot close it.
+   the longest run of colons at the start of any line, so content cannot close it, and a colon at the start of a text
+   line is escaped;
+4. has every `<!--` and every line-leading `<<<` broken with a zero-width space, code blocks included. VitePress looks
+   for `<!-- @include: path -->` and `<<< path` in the raw text before parsing, and either would paste a file from the
+   build machine into the page. The zero-width space is invisible, so code examples still read the same.
 
 Code blocks keep their text; VitePress renders fences with `v-pre` itself.
 

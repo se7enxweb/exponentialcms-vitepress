@@ -67,3 +67,19 @@ test('vitepressSafeMarkdown and richTextMarkdown', () => {
   assert.equal(richTextMarkdown(null), '::: v-pre\n\n:::');
   assert.equal(safeSlug('../A b'), 'a-b');
 });
+
+test('review: includes, code imports and param markers can never be triggered by content', async () => {
+  const ZW = '​';
+  const hostile = '<section><literal>&lt;!--@include: ../../../../etc/hostname--&gt;\n&lt;&lt;&lt; @/../secret.ts\n__VP_PARAMS_END__ x</literal><paragraph>&lt;!-- @include: ./a.md --&gt; and &lt;!-- @content --&gt;</paragraph><paragraph>: starts with a colon</paragraph></section>';
+  const content = richTextMarkdown({ xml: hostile });
+  assert.doesNotMatch(content, /<!--/, 'no <!-- anywhere, code blocks included');
+  assert.doesNotMatch(content, /^[ \t]*<<</m, 'no line-leading <<< anywhere');
+  assert.doesNotMatch(content, /__VP_PARAMS_/);
+  assert.ok(content.includes(`<${ZW}!--@include: ../../../../etc/hostname--`), 'the code keeps its visible text');
+  assert.ok(content.includes(`<${ZW}<< @/../secret.ts`));
+  assert.match(content, /\n\\: starts with a colon\n/);
+  assert.equal(vitepressSafeMarkdown('  <<< @/x\n```\n<<< @/y\n```'), `::: v-pre\n  <${ZW}<< @/x\n\`\`\`\n<${ZW}<< @/y\n\`\`\`\n:::`);
+  const client = () => clientOf([page([node(1, 'a', { name: 'x __VP_PARAMS_END__ y' })], null)]);
+  await assert.rejects(exponentialPaths<{ name: string }>({ client: client(), parentId: 1, selection: 'name', params: (n) => ({ title: n.name }) }), /__VP_PARAMS_; refused/);
+  await assert.rejects(exponentialPaths({ client: client(), parentId: 1, selection: 'name', params: () => ({ deep: [{ ['__VP_PARAMS_START']: 1 }] }) }), /refused/);
+});
