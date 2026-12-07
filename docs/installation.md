@@ -27,6 +27,7 @@ npm install @exponentialcms/client @exponentialcms/query @exponentialcms/richtex
 | `@exponentialcms/query` | `^1.0.0` | the cursor walk (`collectChildren`) and the selection check |
 | `@exponentialcms/richtext` | `^1.0.0` | rich text to Markdown (`toMarkdown`) |
 | `vitepress` | `^1.0.0`, optional | this package never imports it; VitePress imports your loader and paths files |
+| `vue` | `^3.4.0`, optional | only the `/vue` entry (`ExpRichText`, `ExpImage`) imports it; every VitePress site has it |
 
 The package itself has no runtime dependencies.
 

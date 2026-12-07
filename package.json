@@ -34,6 +34,16 @@
         "default": "./dist/cjs/index.js"
       }
     },
+    "./vue": {
+      "import": {
+        "types": "./dist/esm/vue.d.ts",
+        "default": "./dist/esm/vue.js"
+      },
+      "require": {
+        "types": "./dist/cjs/vue.d.ts",
+        "default": "./dist/cjs/vue.js"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -67,10 +77,14 @@
     "@exponentialcms/client": "^1.0.0",
     "@exponentialcms/query": "^1.0.0",
     "@exponentialcms/richtext": "^1.0.0",
-    "vitepress": "^1.0.0"
+    "vitepress": "^1.0.0",
+    "vue": "^3.4.0"
   },
   "peerDependenciesMeta": {
     "vitepress": {
+      "optional": true
+    },
+    "vue": {
       "optional": true
     }
   },
@@ -82,10 +96,11 @@
     "@eslint/js": "10.0.1",
     "@exponentialcms/client": "github:se7enxweb/exponentialcms-client#4e4501f26194c7c532eab38eff6f9b0143deeaa6",
     "@exponentialcms/query": "github:se7enxweb/exponentialcms-query#eced2f9d0cdccfd572ee5bed20c0a7afa01b42da",
-    "@exponentialcms/richtext": "github:se7enxweb/exponentialcms-richtext#3ee8529946eadcf5724be09152d4f736e840163a",
+    "@exponentialcms/richtext": "github:se7enxweb/exponentialcms-richtext#01483a7bddd0f57a7d25faca68bd3b4a8d41efef",
     "@types/node": "20.19.43",
     "eslint": "10.16.0",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "vue": "3.5.47"
   }
 }

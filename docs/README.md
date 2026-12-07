@@ -18,7 +18,7 @@ export default defineExponentialLoader({ client, parentId: 89, selection: 'name'
 | You are | Read, in this order |
 |---|---|
 | **new to Exponential or to this package** | [getting-started.md](getting-started.md), [exponential-background.md](exponential-background.md), [examples 01 to 03](../examples/README.md), [glossary.md](glossary.md) |
-| **a framework developer** building the site | [data-loaders.md](data-loaders.md), [dynamic-routes.md](dynamic-routes.md), [slugs.md](slugs.md), [safe-markdown.md](safe-markdown.md), [i18n.md](i18n.md), [testing.md](testing.md) |
+| **a framework developer** building the site | [data-loaders.md](data-loaders.md), [dynamic-routes.md](dynamic-routes.md), [slugs.md](slugs.md), [safe-markdown.md](safe-markdown.md), [vue-components.md](vue-components.md), [i18n.md](i18n.md), [testing.md](testing.md) |
 | **operations** (builds, deploys, the CMS side) | [rebuilds.md](rebuilds.md), [authentication.md](authentication.md), [performance.md](performance.md), [errors-and-retries.md](errors-and-retries.md), [troubleshooting.md](troubleshooting.md), [security.md](security.md) |
 | **a maintainer** of this package | [maintainers.md](maintainers.md), [api-reference.md](api-reference.md), [upgrading.md](upgrading.md) |
 
@@ -33,6 +33,7 @@ export default defineExponentialLoader({ client, parentId: 89, selection: 'name'
 | [dynamic-routes.md](dynamic-routes.md) | `exponentialPaths()` in depth: params, content, links, checks |
 | [slugs.md](slugs.md) | `safeSlug()`, slug functions, collisions |
 | [safe-markdown.md](safe-markdown.md) | why and how content is made safe for VitePress |
+| [vue-components.md](vue-components.md) | `ExpRichText` and `ExpImage` for themes and Vue pages |
 | [rebuilds.md](rebuilds.md) | webhooks and build hooks |
 | [authentication.md](authentication.md) | who the build reads as |
 | [errors-and-retries.md](errors-and-retries.md) | every error that stops a build |
