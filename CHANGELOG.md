@@ -22,3 +22,7 @@ to npm; everything since the start of the package is listed here.
 - Updated: content can never trigger VitePress includes or code imports (`<!--` and line-leading `<<<` broken
   everywhere, code included), leading colons are escaped, and route params holding `__VP_PARAMS_` are refused;
   `vitepress` is an optional peer.
+- Added: `@exponentialcms/vitepress/vue`, Vue components for themes and Vue pages: `ExpRichText` renders a rich text as Vue elements (no `v-html`, link addresses checked with `safeHref`, `links` from the GraphQL API, your own link, embed and custom renderers) and `ExpImage` an image alias with width, height, srcset, sizes and lazy loading; `richTextNodes()` for render functions. `vue` ^3.4.0 is an optional peer; the root entry does not import it.
+- Updated: the README follows the shared standard of the SDK: install with peers, rendering in Vue, configuration and errors tables, a runtime table that says what CI really runs (VitePress itself is not installed; Vue 3.5 is), security and related packages; the API reference covers both entry points.
+- Updated: CI runs the release gates as blocking checks.
+
