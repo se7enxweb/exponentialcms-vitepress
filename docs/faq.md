@@ -43,4 +43,4 @@ and show it from `$params` in the template. Images embedded inside rich text are
 **Can I cancel a walk?** Yes: pass `signal` (an `AbortSignal`, for example `AbortSignal.timeout(120_000)`). The walk
 stops, the request in flight too, and nothing partial is returned.
 
-**Is it free?** Yes: under the GNU GPL v2.0 or later, the GNU LGPL v2.1 or later, or the MIT License, at your choice (`(GPL-2.0-or-later OR LGPL-2.1-or-later OR MIT)`); see [LICENSE](../LICENSE).
+**Is it free?** Yes: under the GNU GPL v2.0 or later, the GNU LGPL v2.1 or later, or the MIT License, at your choice (`MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later`); see [LICENSING.md](../LICENSING.md).
