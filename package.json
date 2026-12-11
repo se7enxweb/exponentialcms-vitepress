@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/vitepress",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "VitePress integration for the Exponential CMS: data loaders for *.data.ts files and dynamic route paths with rich text as Markdown that VitePress's Vue compiler cannot misread, built on a cursor walk that fails the build when incomplete.",
   "keywords": [
     "exponential",
