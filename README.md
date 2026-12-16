@@ -15,9 +15,6 @@ Node 20+, no runtime dependencies, no import of `vitepress`.
 npm i @exponentialcms/vitepress @exponentialcms/client @exponentialcms/query @exponentialcms/richtext
 ```
 
-> Not on npm yet: until the first release, install from GitHub instead:
-> `npm i github:se7enxweb/exponentialcms-vitepress github:se7enxweb/exponentialcms-client github:se7enxweb/exponentialcms-query github:se7enxweb/exponentialcms-richtext`.
-
 Peer dependencies: `@exponentialcms/client` ^1.0.0, `@exponentialcms/query` ^1.0.0, `@exponentialcms/richtext`
 ^1.0.0; `vitepress` ^1.0.0 and `vue` ^3.4.0 are optional (the root entry imports neither; the `/vue` entry needs
 `vue`, which every VitePress site has). Exponential 6.0 or later with the GraphQL API switched on; the field `links`
